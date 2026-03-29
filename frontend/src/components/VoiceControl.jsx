@@ -11,6 +11,150 @@ export default function VoiceControl() {
   const [transcript, setTranscript] = useState('');
   
   const recognitionRef = useRef(null);
+  // Create refs to always have the latest values
+  const isPlayingRef = useRef(isPlaying);
+  const togglePlayRef = useRef(togglePlay);
+  const nextRef = useRef(next);
+
+  // Update refs when values change
+  useEffect(() => {
+    isPlayingRef.current = isPlaying;
+  }, [isPlaying]);
+
+  useEffect(() => {
+    togglePlayRef.current = togglePlay;
+  }, [togglePlay]);
+
+  useEffect(() => {
+    nextRef.current = next;
+  }, [next]);
+
+  const handleVoiceCommand = (command) => {
+    const lowerCommand = command.toLowerCase().trim();
+    console.log('🎯 Processing command:', lowerCommand);
+    console.log('📊 Current isPlaying state:', isPlayingRef.current);
+    
+    // Clear the transcript display after command
+    setTimeout(() => setTranscript(''), 2000);
+    
+    // Command keywords and their actions
+    const commands = {
+      pause: () => {
+        try {
+          if (isPlayingRef.current) {
+            console.log('⏸️  Executing: PAUSE');
+            togglePlayRef.current();
+            setLastCommand('Paused');
+          } else {
+            console.log('ℹ️  Already paused');
+            setLastCommand('Already paused');
+          }
+        } catch (e) {
+          console.error('Error executing pause:', e);
+          setLastCommand('Error pausing');
+        }
+      },
+      play: () => {
+        try {
+          if (!isPlayingRef.current) {
+            console.log('▶️  Executing: PLAY');
+            togglePlayRef.current();
+            setLastCommand('Playing');
+          } else {
+            console.log('ℹ️  Already playing');
+            setLastCommand('Already playing');
+          }
+        } catch (e) {
+          console.error('Error executing play:', e);
+          setLastCommand('Error playing');
+        }
+      },
+      resume: () => {
+        try {
+          if (!isPlayingRef.current) {
+            console.log('▶️  Executing: RESUME');
+            togglePlayRef.current();
+            setLastCommand('Resumed');
+          } else {
+            console.log('ℹ️  Already playing');
+            setLastCommand('Already playing');
+          }
+        } catch (e) {
+          console.error('Error executing resume:', e);
+          setLastCommand('Error resuming');
+        }
+      },
+      unpause: () => {
+        try {
+          if (!isPlayingRef.current) {
+            console.log('▶️  Executing: UNPAUSE');
+            togglePlayRef.current();
+            setLastCommand('Unpaused');
+          } else {
+            console.log('ℹ️  Already playing');
+            setLastCommand('Already playing');
+          }
+        } catch (e) {
+          console.error('Error executing unpause:', e);
+          setLastCommand('Error unpausing');
+        }
+      },
+      next: () => {
+        try {
+          console.log('⏭️  Executing: SKIP TO NEXT');
+          nextRef.current();
+          setLastCommand('Skipped to next');
+        } catch (e) {
+          console.error('Error executing next:', e);
+          setLastCommand('Error skipping');
+        }
+      },
+      skip: () => {
+        try {
+          console.log('⏭️  Executing: SKIP');
+          nextRef.current();
+          setLastCommand('Skipped song');
+        } catch (e) {
+          console.error('Error executing skip:', e);
+          setLastCommand('Error skipping');
+        }
+      },
+      'skip song': () => {
+        try {
+          console.log('⏭️  Executing: SKIP SONG');
+          nextRef.current();
+          setLastCommand('Skipped song');
+        } catch (e) {
+          console.error('Error executing skip song:', e);
+          setLastCommand('Error skipping');
+        }
+      },
+      'next song': () => {
+        try {
+          console.log('⏭️  Executing: NEXT SONG');
+          nextRef.current();
+          setLastCommand('Next song');
+        } catch (e) {
+          console.error('Error executing next song:', e);
+          setLastCommand('Error skipping');
+        }
+      },
+    };
+
+    // Check for command matches
+    for (const [key, action] of Object.entries(commands)) {
+      if (lowerCommand.includes(key)) {
+        action();
+        // Clear last command after 3 seconds
+        setTimeout(() => setLastCommand(''), 3000);
+        return;
+      }
+    }
+    
+    console.log('⚠️  No matching command found for:', lowerCommand);
+    setLastCommand('Command not recognized');
+    setTimeout(() => setLastCommand(''), 2000);
+  };
 
   useEffect(() => {
     if (!SpeechRecognition) {
@@ -20,6 +164,13 @@ export default function VoiceControl() {
 
     if (!isEnabled) {
       console.log('🛑 Voice control disabled');
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch (e) {
+          // Already stopped
+        }
+      }
       return;
     }
 
@@ -145,89 +296,7 @@ export default function VoiceControl() {
         }
       }
     };
-  }, [isEnabled]);
-
-  const handleVoiceCommand = (command) => {
-    const lowerCommand = command.toLowerCase().trim();
-    console.log('🎯 Processing command:', lowerCommand);
-    
-    // Clear the transcript display after command
-    setTimeout(() => setTranscript(''), 2000);
-    
-    // Command keywords and their actions
-    const commands = {
-      pause: () => {
-        if (isPlaying) {
-          console.log('⏸️  Executing: PAUSE');
-          togglePlay();
-          setLastCommand('Paused');
-        } else {
-          console.log('ℹ️  Already paused');
-        }
-      },
-      play: () => {
-        if (!isPlaying) {
-          console.log('▶️  Executing: PLAY');
-          togglePlay();
-          setLastCommand('Playing');
-        } else {
-          console.log('ℹ️  Already playing');
-        }
-      },
-      resume: () => {
-        if (!isPlaying) {
-          console.log('▶️  Executing: RESUME');
-          togglePlay();
-          setLastCommand('Resumed');
-        } else {
-          console.log('ℹ️  Already playing');
-        }
-      },
-      unpause: () => {
-        if (!isPlaying) {
-          console.log('▶️  Executing: UNPAUSE');
-          togglePlay();
-          setLastCommand('Unpaused');
-        } else {
-          console.log('ℹ️  Already playing');
-        }
-      },
-      next: () => {
-        console.log('⏭️  Executing: SKIP TO NEXT');
-        next();
-        setLastCommand('Skipped to next');
-      },
-      skip: () => {
-        console.log('⏭️  Executing: SKIP');
-        next();
-        setLastCommand('Skipped song');
-      },
-      'skip song': () => {
-        console.log('⏭️  Executing: SKIP SONG');
-        next();
-        setLastCommand('Skipped song');
-      },
-      'next song': () => {
-        console.log('⏭️  Executing: NEXT SONG');
-        next();
-        setLastCommand('Next song');
-      },
-    };
-
-    // Check for command matches
-    for (const [key, action] of Object.entries(commands)) {
-      if (lowerCommand.includes(key)) {
-        action();
-        // Clear last command after 3 seconds
-        setTimeout(() => setLastCommand(''), 3000);
-        return;
-      }
-    }
-    
-    console.log('⚠️  No matching command found for:', lowerCommand);
-    setLastCommand('Command not recognized');
-    setTimeout(() => setLastCommand(''), 2000);
-  };
+  }, [isEnabled]); // Remove handleVoiceCommand from dependencies
 
   return (
     <div className="fixed bottom-24 right-6 z-[90] pointer-events-none">
