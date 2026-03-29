@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { PlayerProvider } from './context/PlayerContext'
 import Sidebar from './components/Sidebar'
 import PlayerBar from './components/PlayerBar'
+import VoiceControl from './components/VoiceControl'
 
 // 👇 ADD THESE THREE LINES TO FIX THE ERROR
 import LibraryView from './components/LibraryView'
@@ -20,6 +21,7 @@ function AppContent() {
         {view === 'playlists' && <PlaylistView />}
       </main>
       <PlayerBar />
+      <VoiceControl />
     </div>
   )
 }
