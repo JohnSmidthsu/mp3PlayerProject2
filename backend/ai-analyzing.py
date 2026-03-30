@@ -45,7 +45,7 @@ def analyze_song(song_path):
             model="models/gemini-2.5-flash",
             contents=[
                 """Analyze this song and return JSON with sections: intro, 1 chorus, bridge, outro. 
-                Format: {"sections": [{"label": "chorus", "start_time": 40}]}""",
+                Format: {"sections": [{"label": "chorus", "start_time": 40, "aliases": ["hook"]}]}""",
                 uploaded_file
             ],
             config=types.GenerateContentConfig(
