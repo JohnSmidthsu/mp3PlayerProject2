@@ -28,6 +28,22 @@ def recognize_command():
         print("API unavailable")
         return None
 
+def parse_command(command):
+    if "play" in command:
+        return "play"
+    elif "pause" in command:
+        return "pause"
+    elif "resume" in command:
+        return "go"
+    elif "skip" in command:
+        return "skip"
+    elif "jump" in command:
+        return "jump"
+    elif "favorite" in command:
+        return "favorite"
+    else:
+        return None
+
 if "__main__" == __name__:
     command = recognize_command()
 
