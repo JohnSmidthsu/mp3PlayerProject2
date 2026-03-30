@@ -168,8 +168,15 @@ export function PlayerProvider({ children }) {
 
   const togglePlay = useCallback(() => {
     if (!audioRef.current) return;
-    isPlaying ? audioRef.current.pause() : audioRef.current.play();
-    setIsPlaying(p => !p);
+    if (isPlaying) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    } else {
+      audioRef.current.play().catch(err => {
+        console.error('Error playing audio:', err);
+      });
+      setIsPlaying(true);
+    }
   }, [isPlaying]);
 
   const seek = useCallback((value) => {
@@ -179,17 +186,26 @@ export function PlayerProvider({ children }) {
   const previous = useCallback(() => {
     if (!currentTrack || library.length === 0) return;
     const idx = library.findIndex(t => t.id === currentTrack.id);
-    if (idx > 0) setCurrentTrack(library[idx - 1]);
+    if (idx > 0) {
+      setCurrentTrack(library[idx - 1]);
+      setIsPlaying(true);
+    }
   }, [currentTrack, library]);
 
   const next = useCallback(() => {
     if (library.length === 0) return;
     if (isShuffled) {
       if (shuffleQueueRef.current.length === 0) buildShuffleQueue(library, currentTrack?.id);
-      setCurrentTrack(library[shuffleQueueRef.current.pop()]);
+      const nextTrack = library[shuffleQueueRef.current.pop()];
+      if (nextTrack) {
+        setCurrentTrack(nextTrack);
+        setIsPlaying(true);
+      }
     } else {
       const idx = library.findIndex(t => t.id === currentTrack?.id);
-      setCurrentTrack(library[(idx + 1) % library.length]);
+      const nextTrack = library[(idx + 1) % library.length];
+      setCurrentTrack(nextTrack);
+      setIsPlaying(true);
     }
   }, [currentTrack, library, isShuffled, buildShuffleQueue]);
 
