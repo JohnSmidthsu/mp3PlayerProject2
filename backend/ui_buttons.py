@@ -1,8 +1,8 @@
 import os
 import tkinter as tk
-from tkinter import filedialog
+from tkinter import filedialog, simpledialog
 from command_recognition import get_voice_command
-from control_music import load_song, play, pause, resume, stop, forward, backward, jump_to, set_current_song, get_current_song
+from control_music import load_song, play, pause, resume, stop, forward, backward, jump_to, set_current_song, get_current_song, play_youtube
 from favorites import get_favorites, add_to_favorites
 
 file_path = ""
@@ -13,7 +13,7 @@ root.title("Music Player 🎵")
 root.geometry("400x500")
 
 status = tk.StringVar()
-status.set("Sẵn sàng")
+status.set("This is 'Hey my App'")
 
 tk.Label(root, textvariable=status).pack(pady=10)
 
@@ -40,9 +40,23 @@ def play_selected_favorite(event):
     index = selection[0]
     path = get_favorites()[index]
     
-    load_song(path)   # ✅ IMPORTANT
+    load_song(path)
     play()
     update_now_playing()
+
+def clear_status():
+    status.set("")
+
+def add_favorite_and_refresh():
+    path = get_current_song()
+
+    success, msg = add_to_favorites(path)
+
+    status.set(msg)
+    root.after(2000, clear_status)
+
+    if success:
+        refresh_favorites()
 
 def update_now_playing():
     path = get_current_song()
@@ -53,9 +67,16 @@ def update_now_playing():
     else:
         status.set("")
 
+def play_youtube_ui(root):
+    url = simpledialog.askstring("YouTube", "Enter YouTube URL:")
+
+    if url:
+        play_youtube(url)
+
 
 # Buttons
 tk.Button(root, text="Choose Song", command=choose_song).pack(fill="x")
+tk.Button(root, text="Choose song from YouTube", command=lambda: play_youtube_ui(root)).pack(fill="x")
 tk.Button(root, text="Play", command=lambda: [play(), update_now_playing()]).pack(fill="x")
 tk.Button(root, text="Pause", command=pause).pack(fill="x")
 tk.Button(root, text="Stop", command=lambda: [stop(), update_now_playing()]).pack(fill="x")
@@ -69,7 +90,7 @@ entry_jump.pack(fill="x", pady=5)
 tk.Button(root, text="Jump (giây)", command=lambda: jump_to(int(entry_jump.get()))).pack(fill="x")
 
 # Favorite
-tk.Button(root, text="Favorite ❤️", command=lambda: add_to_favorites(get_current_song())).pack(fill="x")
+tk.Button(root, text="Favorite ❤️", command=add_favorite_and_refresh).pack(fill="x")
 
 # Voice
 tk.Button(root, text="Wake 🎤", command=get_voice_command).pack(fill="x")

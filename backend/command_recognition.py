@@ -61,6 +61,10 @@ def parse_command(text, sections=None):
     # --- PLAY FAVORITES ---
     if "favorite" in text or "play favorites" in text:
         return {"action": "PLAY_FAVORITE"}
+    
+    # --- PLAY FROM YOUTUBE ---
+    if "youtube" in text:
+        return {"action": "PLAY_YOUTUBE"}
             
     # ---- BASIC ----
     if "play" in text:
