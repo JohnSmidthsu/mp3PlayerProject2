@@ -41,12 +41,12 @@ def parse_command(text, sections=None):
     # ---- FORWARD ----
     match = re.search(r"(forward|fast)\s+(\d+)", text)
     if match:
-        return {"action": "SKIP", "value": int(match.group(2))}
+        return {"action": "FORWARD", "value": int(match.group(2))}
 
-    # ---- BACK ----
+    # ---- BACKWARD ----
     match = re.search(r"(back)\s+(\d+)", text)
     if match:
-        return {"action": "SKIP", "value": -int(match.group(2))}
+        return {"action": "BACKWARD", "value": -int(match.group(2))}
 
     # ---- JUMP TO SECTION ----
     if "jump" in text or "go to" in text or "move to" in text:
@@ -56,7 +56,11 @@ def parse_command(text, sections=None):
 
             # check label + aliases
             if label in text or any(alias in text for alias in aliases):
-                return {"action": "JUMP_SECTION", "value": label}
+                return {"action": "JUMP_TO", "value": sec["start_time"]}
+            
+    # --- PLAY FAVORITES ---
+    if "favorite" in text or "play favorites" in text:
+        return {"action": "PLAY_FAVORITE"}
             
     # ---- BASIC ----
     if "play" in text:
@@ -67,6 +71,9 @@ def parse_command(text, sections=None):
 
     if "stop" in text:
         return {"action": "STOP"}
+    
+    if "resume" in text:
+        return {"action": "RESUME"}
 
     return {"action": "UNKNOWN"}
 

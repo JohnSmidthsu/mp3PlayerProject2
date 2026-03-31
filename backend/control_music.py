@@ -2,7 +2,7 @@ import threading
 import vlc
 import json
 import os
-from mp3PlayerProject2.backend.ai_analyzing import analyze_song
+from ai_analyzing import analyze_song
 
 player = vlc.MediaPlayer()
 current_song = None
@@ -40,23 +40,14 @@ def backward(seconds):
 def jump_to(seconds):
     player.set_time(seconds * 1000)
 
-# FAVORITES
-FAV_FILE = "favorites.json"
+current_song_path = None
 
-def load_favorites():
-    if os.path.exists(FAV_FILE):
-        with open(FAV_FILE, "r") as f:
-            return json.load(f)
-    return []
+def set_current_song(path):
+    global current_song_path
+    current_song_path = path
 
-def save_favorites(favorites):
-    with open(FAV_FILE, "w") as f:
-        json.dump(favorites, f)
+def get_current_song():
+    return current_song_path
 
-favorites = load_favorites()
-
-def add_to_favorites(path):
-    if path not in favorites:
-        favorites.append(path)
-        save_favorites(favorites)
+    
         
