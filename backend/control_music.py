@@ -1,7 +1,5 @@
 import threading
 import vlc
-import json
-import os
 from ai_analyzing import analyze_song
 
 player = vlc.MediaPlayer()
