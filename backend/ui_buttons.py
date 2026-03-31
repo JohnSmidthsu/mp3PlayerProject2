@@ -1,14 +1,21 @@
-from operator import index
 import os
 import tkinter as tk
 from tkinter import filedialog
 from command_recognition import get_voice_command
-from control_music import load_song, play, pause, resume, stop, forward, backward, jump_to, set_current_song
+from control_music import load_song, play, pause, resume, stop, forward, backward, jump_to, set_current_song, get_current_song
 from favorites import get_favorites, add_to_favorites
 
-
 file_path = ""
-favorites = []
+
+# 🖥 UI
+root = tk.Tk()
+root.title("Music Player 🎵")
+root.geometry("400x500")
+
+status = tk.StringVar()
+status.set("Sẵn sàng")
+
+tk.Label(root, textvariable=status).pack(pady=10)
 
 def choose_song():
     global file_path
@@ -17,6 +24,7 @@ def choose_song():
     if file_path:
         load_song(file_path)
         play()
+        update_now_playing() 
 
 def refresh_favorites():
     listbox.delete(0, tk.END)
@@ -32,24 +40,25 @@ def play_selected_favorite(event):
     index = selection[0]
     path = get_favorites()[index]
     
-    set_current_song(path)
-    play(path)
+    load_song(path)   # ✅ IMPORTANT
+    play()
+    update_now_playing()
 
-# 🖥 UI
-root = tk.Tk()
-root.title("Music Player 🎵")
-root.geometry("400x500")
+def update_now_playing():
+    path = get_current_song()
 
-status = tk.StringVar()
-status.set("Sẵn sàng")
+    if path:
+        name = os.path.basename(path)
+        status.set(f"Now Playing: {name}")
+    else:
+        status.set("")
 
-tk.Label(root, textvariable=status).pack(pady=10)
 
 # Buttons
 tk.Button(root, text="Choose Song", command=choose_song).pack(fill="x")
-tk.Button(root, text="Play", command=play).pack(fill="x")
+tk.Button(root, text="Play", command=lambda: [play(), update_now_playing()]).pack(fill="x")
 tk.Button(root, text="Pause", command=pause).pack(fill="x")
-tk.Button(root, text="Stop", command=stop).pack(fill="x")
+tk.Button(root, text="Stop", command=lambda: [stop(), update_now_playing()]).pack(fill="x")
 tk.Button(root, text="Resume", command=resume).pack(fill="x")
 tk.Button(root, text="Skip +10s", command=lambda: forward(10)).pack(fill="x")
 tk.Button(root, text="Skip -10s", command=lambda: backward(10)).pack(fill="x")
@@ -60,7 +69,7 @@ entry_jump.pack(fill="x", pady=5)
 tk.Button(root, text="Jump (giây)", command=lambda: jump_to(int(entry_jump.get()))).pack(fill="x")
 
 # Favorite
-tk.Button(root, text="Favorite ❤️", command=lambda: add_to_favorites(file_path)).pack(fill="x")
+tk.Button(root, text="Favorite ❤️", command=lambda: add_to_favorites(get_current_song())).pack(fill="x")
 
 # Voice
 tk.Button(root, text="Wake 🎤", command=get_voice_command).pack(fill="x")

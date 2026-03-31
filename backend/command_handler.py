@@ -3,7 +3,6 @@ from mp3PlayerProject2.backend.favorites import add_to_favorites
 from favorites import get_favorites
 import random
 
-
 current_song_path = None
 
 def handle_command(command):
@@ -19,6 +18,8 @@ def handle_command(command):
     
     elif action == "STOP":
         stop()
+        set_current_song(None)
+        update_now_playing()
 
     elif action == "FORWARD":
         forward(command["value"])

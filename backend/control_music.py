@@ -27,7 +27,9 @@ def resume():
         player.play()
 
 def stop():
+    global current_song
     player.stop()
+    current_song = None
 
 def forward(seconds):
     current = player.get_time()
@@ -40,14 +42,12 @@ def backward(seconds):
 def jump_to(seconds):
     player.set_time(seconds * 1000)
 
-current_song_path = None
 
 def set_current_song(path):
-    global current_song_path
-    current_song_path = path
+    current_song = path
 
 def get_current_song():
-    return current_song_path
+    return current_song
 
     
         
