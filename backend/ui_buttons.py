@@ -1,9 +1,12 @@
 import os
 import tkinter as tk
 from tkinter import filedialog, simpledialog
-from command_recognition import get_voice_command
-from control_music import load_song, play, pause, resume, stop, forward, backward, jump_to, set_current_song, get_current_song, play_youtube
+from command_recognition import get_voice_command, parse_command
+from control_music import jump, load_song, play, pause, resume, stop, forward, backward, jump_to, set_current_song, get_current_song, play_youtube
 from favorites import get_favorites, add_to_favorites
+from command_handler import handle_command
+from ai_analyzing import sections
+
 
 file_path = ""
 
@@ -67,12 +70,29 @@ def update_now_playing():
     else:
         status.set("")
 
+def update_now_playing_text(root, title):
+    status.set(f"Now Playing: {title}")
+
 def play_youtube_ui(root):
-    url = simpledialog.askstring("YouTube", "Enter YouTube URL:")
-
+    url = simpledialog.askstring("YouTube", "Enter YouTube song:")
     if url:
-        play_youtube(url)
+        command = {"action": "PLAY_YOUTUBE", "value": url}
+        handle_command(command, root)
 
+def voice_control():
+    command = get_voice_command()
+    if command:
+        handle_command(command, root)
+
+def on_jump_click():
+    text = entry_jump.get()
+
+    command = parse_command(text, sections)
+
+    if command["action"] == "JUMP":
+        handle_command(command, root)
+    else:
+        print("Invalid jump input")
 
 # Buttons
 tk.Button(root, text="Choose Song", command=choose_song).pack(fill="x")
@@ -87,13 +107,13 @@ tk.Button(root, text="Skip -10s", command=lambda: backward(10)).pack(fill="x")
 # Jump
 entry_jump = tk.Entry(root)
 entry_jump.pack(fill="x", pady=5)
-tk.Button(root, text="Jump (giây)", command=lambda: jump_to(int(entry_jump.get()))).pack(fill="x")
+tk.Button(root, text="Jump", command=on_jump_click).pack(fill="x")
 
 # Favorite
 tk.Button(root, text="Favorite ❤️", command=add_favorite_and_refresh).pack(fill="x")
 
 # Voice
-tk.Button(root, text="Wake 🎤", command=get_voice_command).pack(fill="x")
+tk.Button(root, text="Wake 🎤", command=voice_control).pack(fill="x")
 
 # List favorites
 listbox = tk.Listbox(root)

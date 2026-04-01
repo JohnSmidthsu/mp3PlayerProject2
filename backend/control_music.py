@@ -1,6 +1,6 @@
 import threading
 import vlc
-from ai_analyzing import analyze_song
+import ai_analyzing as ai
 import yt_dlp
 
 player = vlc.MediaPlayer()
@@ -18,7 +18,7 @@ def load_song(path):
     player.play()
 
     # run AI in background
-    threading.Thread(target=analyze_song, args=(path,)).start()
+    threading.Thread(target=ai.analyze_song, args=(path,)).start()
 
 def play():
     player.set_time(0)
@@ -47,17 +47,55 @@ def backward(seconds):
 def jump_to(seconds):
     player.set_time(seconds * 1000)
 
+def jump(value):
+    if not value:
+        print("Empty jump")
+        return
+
+    value = value.strip().lower()
+
+    # --- seconds ---
+    try:
+        seconds = int(value)
+        jump_to(seconds)
+        return
+    except:
+        pass
+
+    # --- mm:ss ---
+    if ":" in value:
+        try:
+            m, s = value.split(":")
+            seconds = int(m) * 60 + int(s)
+            jump_to(seconds)
+            return
+        except:
+            pass
+
+    if not ai.sections:
+        print("⚠ Sections not ready yet")
+        return
+
+    for sec in ai.sections:
+        label = sec["label"].lower()
+        aliases = [a.lower() for a in sec.get("aliases", [])]
+
+        if value in label or any(value in a for a in aliases):
+            jump_to(sec["start_time"])
+            return
+
+    print("❌ Invalid jump input:", value)
+
 def set_current_song(path):
     current_song = path
 
 def get_current_song():
     return current_song
 
-def play_youtube(url):
+def play_youtube(query):
     global player
 
     try:
-        # Stop previous playback
         if player:
             player.stop()
 
@@ -67,7 +105,12 @@ def play_youtube(url):
         }
 
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(url, download=False)
+            if query.startswith("http"):
+                info = ydl.extract_info(query, download=False)
+            else:
+                info = ydl.extract_info(f"ytsearch:{query}", download=False)
+                info = info['entries'][0]
+
             audio_url = info['url']
             title = info.get('title', 'Unknown')
 
@@ -76,5 +119,9 @@ def play_youtube(url):
 
         print("Playing:", title)
 
+        return title
+
     except Exception as e:
-        print("Error playing YouTube:", e)
+        print("Error:", e)
+        return None
+    

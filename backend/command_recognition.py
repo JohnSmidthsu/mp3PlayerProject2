@@ -1,5 +1,7 @@
 import speech_recognition as sr
 import re
+import sounddevice as sd
+from scipy.io.wavfile import write
 
 r = sr.Recognizer()
 m = sr.Microphone()
@@ -32,6 +34,15 @@ def recognize_command():
         print("Unexpected error:", e)
         return None
 
+def clean_text(text):
+    if not text:
+        return text
+
+    text = text.replace("for word", "forward")
+    text = text.replace("back word", "backward")
+
+    return text
+
 def parse_command(text, sections=None):
     if not text:
         return {"action": "NONE"}
@@ -48,23 +59,32 @@ def parse_command(text, sections=None):
     if match:
         return {"action": "BACKWARD", "value": -int(match.group(2))}
 
-    # ---- JUMP TO SECTION ----
-    if "jump" in text or "go to" in text or "move to" in text:
-        for sec in sections:
-            label = sec["label"].lower()
-            aliases = [a.lower() for a in sec.get("aliases", [])]
+    # ---- JUMP ----
+    match = re.search(r"(jump|go to|move to)?\s*(.+)", text)
+    if match:
+        value = match.group(2).strip()
 
-            # check label + aliases
-            if label in text or any(alias in text for alias in aliases):
-                return {"action": "JUMP_TO", "value": sec["start_time"]}
+    # if it's number, time, or possible section → treat as jump
+    if value:
+        return {"action": "JUMP", "value": value}
             
+    # --- ADD TO FAVORITES ---
+    if "favorite" in text and "add" in text:
+        return {"action": "ADD_FAVORITE"}
+
     # --- PLAY FAVORITES ---
     if "favorite" in text or "play favorites" in text:
         return {"action": "PLAY_FAVORITE"}
     
-    # --- PLAY FROM YOUTUBE ---
-    if "youtube" in text:
-        return {"action": "PLAY_YOUTUBE"}
+    # ---- PLAY YOUTUBE URL ----
+    match = re.search(r"(https?://\S+)", text)
+    if match:
+        return {"action": "PLAY_YOUTUBE", "value": match.group(1)}
+
+    # ---- PLAY SONG NAME ----
+    match = re.search(r"play (.+)", text)
+    if match:
+        return {"action": "PLAY_SONG", "value": match.group(1)}
             
     # ---- BASIC ----
     if "play" in text:
@@ -84,6 +104,7 @@ def parse_command(text, sections=None):
 
 def get_voice_command(sections=None):
     command = recognize_command()
+    command = clean_text(command)
     return parse_command(command, sections)
 
 if "__main__" == __name__:

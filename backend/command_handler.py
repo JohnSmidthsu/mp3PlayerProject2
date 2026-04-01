@@ -1,8 +1,8 @@
-from control_music import play, pause, stop, forward, backward, jump_to, set_current_song
-from mp3PlayerProject2.backend.favorites import add_to_favorites
+from control_music import jump, play, pause, stop, forward, backward, jump_to, set_current_song, play_youtube
+from favorites import add_to_favorites
 from favorites import get_favorites
-from ui_buttons import play_youtube_ui
 import random
+
 
 current_song_path = None
 
@@ -27,8 +27,9 @@ def handle_command(command, root=None):
     elif action == "BACKWARD":
         backward(command["value"])
 
-    elif action == "JUMP_TO":
-        jump_to(command["value"])
+    elif action == "JUMP":
+        value = command.get("value")
+        jump(value)
 
     elif action == "ADD_FAVORITE":
         success, message = add_to_favorites(current_song_path)
@@ -45,8 +46,14 @@ def handle_command(command, root=None):
         set_current_song(path)
         play(path)
 
-    elif action == "PLAY_YOUTUBE":
-        play_youtube_ui(root)
+    elif action in ["PLAY_SONG", "PLAY_YOUTUBE"]:
+        query = command.get("value")
+        title = play_youtube(query)
+
+        if root and title:
+            # update UI
+            from ui_buttons import update_now_playing_text
+            update_now_playing_text(root, title)
 
     else:
         print("Unknown command")

@@ -17,15 +17,19 @@ sections = []
 
 # --- ANALYZE SONG WITH AI ---
 def analyze_song(song_path):
+    global sections
     cache_file = song_path + ".json"
     
     # --- 1. Kiểm tra cache ---
     if os.path.exists(cache_file):
         with open(cache_file, "r") as f:
-            return json.load(f)
+            sections.clear()
+            sections.extend(json.load(f))
+            return sections
 
     try:
         print(f"Đang tải lên và xử lý: {song_path}...")
+
         with open(song_path, "rb") as f:
             uploaded_file = client.files.upload(
                 file=f,
@@ -53,10 +57,19 @@ def analyze_song(song_path):
             )
         )
 
-        # --- 5. Xử lý kết quả và lưu cache ---
-        result = json.loads(response.text)
-        sections = result.get("sections", [])
+        try:
+            result = json.loads(response.text)
+        except:
+            print("❌ Invalid JSON:", response.text)
+            sections.clear()
+            return
 
+        sections.clear()
+        sections.extend(result.get("sections", []))
+
+        print("✅ FINAL sections:", sections)
+
+        # --- SAVE CACHE ---
         with open(cache_file, "w") as f:
             json.dump(sections, f, indent=2)
 
