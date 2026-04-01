@@ -58,15 +58,6 @@ def parse_command(text, sections=None):
     match = re.search(r"(back)\s+(\d+)", text)
     if match:
         return {"action": "BACKWARD", "value": -int(match.group(2))}
-
-    # ---- JUMP ----
-    match = re.search(r"(jump|go to|move to)?\s*(.+)", text)
-    if match:
-        value = match.group(2).strip()
-
-    # if it's number, time, or possible section → treat as jump
-    if value:
-        return {"action": "JUMP", "value": value}
             
     # --- ADD TO FAVORITES ---
     if "favorite" in text and "add" in text:
@@ -85,6 +76,15 @@ def parse_command(text, sections=None):
     match = re.search(r"play (.+)", text)
     if match:
         return {"action": "PLAY_SONG", "value": match.group(1)}
+    
+        # ---- JUMP ----
+    match = re.search(r"(jump|go to|move to)?\s*(.+)", text)
+    if match:
+        value = match.group(2).strip()
+
+    # if it's number, time, or possible section → treat as jump
+    if value:
+        return {"action": "JUMP", "value": value}
             
     # ---- BASIC ----
     if "play" in text:
@@ -105,6 +105,8 @@ def parse_command(text, sections=None):
 def get_voice_command(sections=None):
     command = recognize_command()
     command = clean_text(command)
+    print(command)
+    print(parse_command(command, sections))
     return parse_command(command, sections)
 
 if "__main__" == __name__:

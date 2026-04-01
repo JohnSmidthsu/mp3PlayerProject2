@@ -50,10 +50,9 @@ def handle_command(command, root=None):
         query = command.get("value")
         title = play_youtube(query)
 
-        if root and title:
-            # update UI
-            from ui_buttons import update_now_playing_text
-            update_now_playing_text(root, title)
+    if root:
+        from ui_buttons import update_now_playing
+        update_now_playing()
 
     else:
         print("Unknown command")
