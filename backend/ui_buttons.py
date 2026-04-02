@@ -52,14 +52,8 @@ def clear_status():
 
 def add_favorite_and_refresh():
     song = get_current_song()
-    if song["path"]:
-        path = song["path"]
-    elif song["url"]:
-        path = song["url"]
-    else:     
-        return
 
-    success, msg = add_to_favorites(path)
+    success, msg = add_to_favorites(song)
 
     status.set(msg)
     root.after(2000, clear_status)
@@ -67,11 +61,11 @@ def add_favorite_and_refresh():
     if success:
         refresh_favorites()
 
-def update_now_playing():
-    song = get_current_song()
-
-    if song and song["title"]:
-        status.set(f"Now Playing: {song['title']}")
+def update_now_playing(): 
+    path = get_current_song()
+    if path:
+        name = os.path.basename(path)
+        status.set(f"Now Playing: {name}")
     else:
         status.set("")
 
@@ -82,9 +76,12 @@ def play_youtube_ui(root):
         handle_command(command, root)
 
 def voice_control():
+    pause()
     command = get_voice_command()
     if command:
         handle_command(command, root)
+        update_now_playing()
+        resume()
 
 def on_jump_click():
     text = entry_jump.get()

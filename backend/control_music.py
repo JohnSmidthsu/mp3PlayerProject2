@@ -5,12 +5,7 @@ import yt_dlp
 import os
 
 player = vlc.MediaPlayer()
-current_song = {
-    "type": None,   # "local" or "youtube"
-    "title": None,
-    "path": None,
-    "url": None
-}
+current_song = None
 
 def load_song(path):
     global current_song
@@ -22,12 +17,7 @@ def load_song(path):
     player.set_media(media)
     player.play()
 
-    current_song = {
-        "type": "local",
-        "title": os.path.basename(path),
-        "path": path,
-        "url": None
-    }
+    current_song =os.path.basename(path)
 
     # run AI in background
     threading.Thread(target=ai.analyze_song, args=(path,)).start()
@@ -105,7 +95,7 @@ def get_current_song():
     return current_song
 
 def play_youtube(query):
-    global player
+    global player, current_song
 
     try:
         if player:
@@ -129,18 +119,10 @@ def play_youtube(query):
         player = vlc.MediaPlayer(audio_url)
         player.play()
 
-        print("Playing:", title)
+        current_song = title  # 👈 FIX HERE
 
-        current_song = {
-            "type": "youtube",
-            "title": title,
-            "path": None,
-            "url": query
-        }
-        
         return title
 
     except Exception as e:
         print("Error:", e)
         return None
-    

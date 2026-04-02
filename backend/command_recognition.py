@@ -50,12 +50,12 @@ def parse_command(text, sections=None):
     text = text.lower()
 
     # ---- FORWARD ----
-    match = re.search(r"(forward|fast)\s+(\d+)", text)
+    match = re.search(r"(forward|fast|skip)\s+(\d+)", text)
     if match:
         return {"action": "FORWARD", "value": int(match.group(2))}
 
     # ---- BACKWARD ----
-    match = re.search(r"(back)\s+(\d+)", text)
+    match = re.search(r"(back|backward)\s+(\d+)", text)
     if match:
         return {"action": "BACKWARD", "value": -int(match.group(2))}
             
@@ -66,19 +66,30 @@ def parse_command(text, sections=None):
     # --- PLAY FAVORITES ---
     if "favorite" in text or "play favorites" in text:
         return {"action": "PLAY_FAVORITE"}
-    
+
     # ---- PLAY YOUTUBE URL ----
     match = re.search(r"(https?://\S+)", text)
     if match:
         return {"action": "PLAY_YOUTUBE", "value": match.group(1)}
+    
+    # If text mentions "youtube" but no URL, treat the rest as query
+    if "youtube" in text:
+        # Remove "play" and "on youtube" from the command to extract query
+        query = re.sub(r"play\s+", "", text)
+        query = re.sub(r"\s+on youtube", "", query)
+        query = query.strip()
+        if query:
+            return {"action": "PLAY_YOUTUBE", "value": query}
 
+    
     # ---- PLAY SONG NAME ----
     match = re.search(r"play (.+)", text)
     if match:
         return {"action": "PLAY_SONG", "value": match.group(1)}
+
     
         # ---- JUMP ----
-    match = re.search(r"(jump|go to|move to)?\s*(.+)", text)
+    match = re.search(r"(jump to|go to|move to)?\s*(.+)", text)
     if match:
         value = match.group(2).strip()
 
